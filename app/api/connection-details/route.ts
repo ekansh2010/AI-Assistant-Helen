@@ -3,6 +3,7 @@ import fs from 'fs';
 import { AccessToken, type AccessTokenOptions, type VideoGrant } from 'livekit-server-sdk';
 import path from 'path';
 import { RoomConfiguration } from '@livekit/protocol';
+import { rejectCrossOrigin } from '@/lib/same-origin';
 
 // don't cache the results
 export const revalidate = 0;
@@ -18,16 +19,11 @@ function getConfig() {
   const pathsToTry = [
     path.join(process.cwd(), 'user_config.json'), // Project root (correct)
     path.join(process.cwd(), '..', 'user_config.json'), // One level up (fallback)
-    path.join(__dirname, '../../../../user_config.json'), // Relative to compiled output (fragile)
-    'c:\\Users\\ekans\\code\\AI Assistant Helen\\user_config.json', // Fail-safe fallback (User specific)
   ];
-
-  console.log('Debug: process.cwd() is:', process.cwd());
 
   for (const configPath of pathsToTry) {
     try {
       if (fs.existsSync(configPath)) {
-        console.log('Debug: Found config at:', configPath);
         return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
       }
     } catch (e) {
@@ -35,24 +31,20 @@ function getConfig() {
     }
   }
 
-  console.error('Debug: user_config.json not found in any attempted paths.');
+  console.error('user_config.json not found (looked in project root and its parent).');
   return {};
 }
 
 export async function POST(req: Request) {
+  const blocked = rejectCrossOrigin(req);
+  if (blocked) return blocked;
+
   try {
     const config = getConfig();
-    console.log('Debug: Loaded config in connection-details:', JSON.stringify(config, null, 2));
 
     const API_KEY = config.api_keys?.livekit_key || process.env.LIVEKIT_API_KEY;
     const API_SECRET = config.api_keys?.livekit_secret || process.env.LIVEKIT_API_SECRET;
     const LIVEKIT_URL = config.api_keys?.livekit_url || process.env.LIVEKIT_URL;
-
-    console.log('Debug: Resolved LiveKit Config:', {
-      url: LIVEKIT_URL,
-      hasKey: !!API_KEY,
-      hasSecret: !!API_SECRET,
-    });
 
     if (!LIVEKIT_URL) {
       throw new Error('LIVEKIT_URL is not defined');
@@ -65,11 +57,9 @@ export async function POST(req: Request) {
     }
 
     // Parse agent configuration from request body
-    const body = await req.json();
-    console.log('Debug: Request body:', body);
+    const body = await req.json().catch(() => ({}));
     const agentName: string = body?.room_config?.agents?.[0]?.agent_name;
 
-    // Generate participant token
     // Generate participant token
     const participantName = config.user_name || 'user';
     const participantIdentity = `${participantName}_${Math.floor(Math.random() * 10_000)}`;

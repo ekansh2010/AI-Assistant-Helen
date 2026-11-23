@@ -5,6 +5,7 @@ from typing import Dict, Any, Optional
 
 # Constants
 CONFIG_FILE_NAME = "user_config.json"
+DEFAULT_GOOGLE_MODEL = "gemini-2.5-flash-native-audio-preview-12-2025"
 # Config file is located one level up from this file (in root of Helen_code)
 CONFIG_FILE_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", CONFIG_FILE_NAME))
 
@@ -107,7 +108,7 @@ class ConfigManager:
     
     def get_llm_config(self) -> Dict[str, str]:
         """Helper to get LLM config"""
-        return self.get("llm", {"provider": "google", "model": "gemini-2.5-flash-native-audio-preview-09-2025"})
+        return self.get("llm", {"provider": "google", "model": DEFAULT_GOOGLE_MODEL})
 
     def get_mem0_key(self) -> Optional[str]:
         """Helper to get Mem0 API key"""

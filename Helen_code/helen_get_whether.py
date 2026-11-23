@@ -1,24 +1,59 @@
-import os
-import requests
 import logging
-import asyncio
-from dotenv import load_dotenv
+import os
+import time
+from typing import Dict, Tuple
+
 from livekit.agents import function_tool
+
 from config_manager import ConfigManager
-from location_helper import get_location_data
+from location_helper import fetch_json, get_location_data
 
 config = ConfigManager()
-load_dotenv()
-
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-async def get_current_city():
-    loc = await get_location_data()
-    return loc["city"]
+_WEATHER_TTL_SECONDS = 600
+_weather_cache: Dict[str, Tuple[float, str]] = {}
 
-def _fetch_weather_sync(url, params):
-    return requests.get(url, params=params, timeout=5)
+
+async def fetch_weather(city: str = "") -> str:
+    """Plain coroutine (usable outside the LLM) that returns a short weather summary."""
+    api_key = config.get_api_key("openweather") or os.getenv("OPENWEATHER_API_KEY")
+    if not api_key:
+        logger.error("OpenWeather API key missing.")
+        return "Weather is unavailable because the OpenWeather API key is not configured."
+
+    if not city:
+        city = (await get_location_data())["city"]
+    if not city or city == "Unknown":
+        return "Weather is unavailable because the current city could not be detected."
+
+    key = city.strip().lower()
+    cached = _weather_cache.get(key)
+    if cached and time.monotonic() - cached[0] < _WEATHER_TTL_SECONDS:
+        return cached[1]
+
+    logger.info(f"Fetching weather for {city}")
+    data = await fetch_json(
+        "https://api.openweathermap.org/data/2.5/weather",
+        params={"q": city, "appid": api_key, "units": "metric"},
+    )
+    if not data:
+        return f"Could not fetch weather for {city}. Check the city name or try again later."
+
+    try:
+        result = (
+            f"Weather in {city}: {data['weather'][0]['description']}, "
+            f"{round(data['main']['temp'])} degrees Celsius, "
+            f"humidity {data['main']['humidity']} percent, "
+            f"wind {data['wind']['speed']} meters per second."
+        )
+    except (KeyError, IndexError, TypeError) as e:
+        logger.error(f"Unexpected OpenWeather response: {e}")
+        return f"Could not read the weather data for {city}."
+
+    _weather_cache[key] = (time.monotonic(), result)
+    return result
+
 
 @function_tool
 async def get_weather(city: str = "") -> str:
@@ -26,52 +61,9 @@ async def get_weather(city: str = "") -> str:
     Gives current weather information for a given city.
 
     Use this tool when the user asks about weather, rain, temperature, humidity, or wind.
-    If no city is given, detect city automatically.
+    If no city is given, the user's current city is detected automatically.
 
-    Example prompts:
-    - "How's the weather in Delhi today?"
-    - "What's the current temperature in Bangalore?"
-    - "Is it going to rain in Mumbai?"
+    Args:
+        city: City name, e.g. "Delhi". Leave empty for the user's current location.
     """
-    api_key = config.get_api_key("openweather") or os.getenv("OPENWEATHER_API_KEY")
-
-    if not api_key:
-        logger.error("OpenWeather API key missing.")
-        return "Environment variables not found for OpenWeather API key"
-
-    if not city:
-        city = await get_current_city()
-
-    logger.info(f"Fetching weather for {city}")
-    url = "https://api.openweathermap.org/data/2.5/weather"
-    params = {
-        "q": city,
-        "appid": api_key,
-        "units": "metric"
-    }
-
-    try:
-        # Run synchronous request in a separate thread to keep event loop non-blocking
-        response = await asyncio.to_thread(_fetch_weather_sync, url, params)
-        if response.status_code != 200:
-            logger.error(f"OpenWeather API error: {response.status_code} - {response.text}")
-            return f"Error: Not able to fetch weather for {city}, please check the city name or try again later."
-
-        data = response.json()
-        weather = data["weather"][0]["description"].title()
-        temperature = data["main"]["temp"]
-        humidity = data["main"]["humidity"]
-        wind_speed = data["wind"]["speed"]
-
-        result = (f"Weather in {city}:\n"
-                  f"- Condition: {weather}\n"
-                  f"- Temperature: {temperature}°C\n"
-                  f"- Humidity: {humidity}%\n"
-                  f"- Wind Speed: {wind_speed} m/s")
-
-        logger.info(f"Weather result: \n{result}")
-        return result
-
-    except Exception as e:
-        logger.exception(f"Error fetching weather information: {e}")
-        return "Error fetching weather information, please try again later."
+    return await fetch_weather(city)

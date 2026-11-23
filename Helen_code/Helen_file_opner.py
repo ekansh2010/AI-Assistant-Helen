@@ -1,22 +1,31 @@
+import asyncio
+import logging
 import os
+import re
+import shutil
 import subprocess
 import sys
-import logging
-import asyncio
-import shutil
-try:
-    import pygetwindow as gw
-except ImportError:
-    gw = None
+import time
+from typing import Dict, List, Optional
 
 from livekit.agents import function_tool
 
-sys.stdout.reconfigure(encoding='utf-8')
+try:
+    from rapidfuzz import fuzz, process
+except ImportError:  # pragma: no cover - listed in requirements.txt
+    process = None
 
-logging.basicConfig(level=logging.INFO)
+try:
+    import pygetwindow as gw
+except Exception:  # not installed or unsupported platform
+    gw = None
+
 logger = logging.getLogger(__name__)
 
-# Common Windows Applications mapping
+HOME = os.path.expanduser("~")
+
+# Opened via the Windows shell (ShellExecute), which also resolves registered "App Paths",
+# so apps like chrome/winword work even when they are not on PATH.
 COMMON_APPS = {
     "notepad": "notepad.exe",
     "calculator": "calc.exe",
@@ -27,230 +36,214 @@ COMMON_APPS = {
     "command prompt": "cmd.exe",
     "powershell": "powershell.exe",
     "explorer": "explorer.exe",
+    "file explorer": "explorer.exe",
     "chrome": "chrome.exe",
     "google chrome": "chrome.exe",
     "edge": "msedge.exe",
+    "microsoft edge": "msedge.exe",
     "msedge": "msedge.exe",
     "word": "winword.exe",
     "excel": "excel.exe",
     "powerpoint": "powerpnt.exe",
-    "spotify": "spotify.exe",
+    "spotify": "spotify:",
+    "settings": "ms-settings:",
     "task manager": "taskmgr.exe",
     "taskmgr": "taskmgr.exe",
 }
 
-# Common Windows Folders mapping
 COMMON_FOLDERS = {
-    "desktop": os.path.join(os.path.expanduser("~"), "Desktop"),
-    "documents": os.path.join(os.path.expanduser("~"), "Documents"),
-    "downloads": os.path.join(os.path.expanduser("~"), "Downloads"),
-    "music": os.path.join(os.path.expanduser("~"), "Music"),
-    "videos": os.path.join(os.path.expanduser("~"), "Videos"),
-    "pictures": os.path.join(os.path.expanduser("~"), "Pictures"),
-    "user folder": os.path.expanduser("~"),
+    name: os.path.join(HOME, name.capitalize())
+    for name in ("desktop", "documents", "downloads", "music", "videos", "pictures")
+}
+COMMON_FOLDERS.update({"user folder": HOME, "home": HOME})
+
+DRIVES = {
+    alias: f"{letter.upper()}:\\"
+    for letter in "cdef"
+    for alias in (f"{letter} drive", f"{letter}:", f"{letter}:/", f"{letter}:\\")
 }
 
-async def focus_window(title_keyword: str) -> bool:
-    if not gw:
-        logger.warning("⚠ pygetwindow not installed.")
-        return False
+EXCLUDE_DIRS = {
+    "node_modules", "venv", ".venv", "__pycache__", "site-packages", ".git", ".next",
+    "AppData", "Program Files", "Program Files (x86)", "Windows", "$Recycle.Bin",
+}
+MAX_FILES_PER_ROOT = 5000
+INDEX_TTL_SECONDS = 600
+FUZZY_MIN_SCORE = 75
 
-    await asyncio.sleep(1.5)
-    title_keyword = title_keyword.lower().strip()
+# Only plain names may be handed to the shell as a last resort (no &, |, >, quotes, etc.).
+SAFE_NAME = re.compile(r"^[\w .+-]{1,64}$")
 
-    for window in gw.getAllWindows():
-        if title_keyword in window.title.lower():
-            if window.isMinimized:
-                window.restore()
-            window.activate()
-            logger.info(f"🪟 window focus: {window.title}")
-            return True
-    logger.warning("⚠ Matching Window not found to focus.")
-    return False
 
-async def index_files(base_dirs):
-    file_index = []
-    # Exclude common large development/system directories to keep it fast
-    exclude_dirs = {
-        "node_modules", "venv", ".venv", ".git", ".next", "AppData", 
-        "Program Files", "Program Files (x86)", "Windows", "System32",
-        "Library", "Local Settings", "Temporary Internet Files", "Cache"
-    }
-    
-    for base_dir in base_dirs:
-        if not os.path.exists(base_dir):
-            continue
-        logger.info(f"Indexing directory: {base_dir}")
-        try:
-            count = 0
-            for root, dirs, files in os.walk(base_dir):
-                # Prune excluded directories in-place
-                dirs[:] = [d for d in dirs if d not in exclude_dirs and not d.startswith('.')]
-                
-                for f in files:
-                    # Ignore temp/hidden files
-                    if f.startswith('~') or f.startswith('.'):
-                        continue
-                    
-                    file_index.append({
-                        "name": f,
-                        "path": os.path.join(root, f),
-                        "type": "file"
-                    })
-                    count += 1
-                    # Hard limit per base dir to prevent slow-down
-                    if count >= 3000:
-                        break
-                if count >= 3000:
-                    break
-        except Exception as e:
-            logger.error(f"Error walking {base_dir}: {e}")
-            
-    logger.info(f"✅ Indexed {len(file_index)} files.")
-    return file_index
+def _index_roots() -> List[str]:
+    roots = [os.path.join(HOME, d) for d in ("Desktop", "Documents", "Downloads", "Music", "Videos", "Pictures")]
+    onedrive = os.environ.get("OneDrive")
+    if onedrive:
+        roots += [os.path.join(onedrive, d) for d in ("Desktop", "Documents", "Pictures")]
+    seen, result = set(), []
+    for r in roots:
+        key = os.path.normcase(os.path.realpath(r))
+        if key not in seen and os.path.isdir(r):
+            seen.add(key)
+            result.append(r)
+    return result
 
-# File index cache variables to optimize tool calling speed
-_file_index_cache = None
-_indexing_lock = asyncio.Lock()
 
-async def get_or_build_index(folders_to_index):
-    global _file_index_cache
-    async with _indexing_lock:
-        if _file_index_cache is None:
-            logger.info("Initializing in-memory file index...")
-            _file_index_cache = await index_files(folders_to_index)
-            # Create a background task to keep it fresh
-            asyncio.create_task(periodic_refresh(folders_to_index))
-        return _file_index_cache
+def _build_index_sync(roots: List[str]) -> Dict[str, str]:
+    """Blocking directory walk -> {lowercase file name: full path}. Run in a worker thread."""
+    index: Dict[str, str] = {}
+    for root_dir in roots:
+        count = 0
+        for root, dirs, files in os.walk(root_dir):
+            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith(".")]
+            for f in files:
+                if f.startswith(("~", ".")):
+                    continue
+                index.setdefault(f.lower(), os.path.join(root, f))
+                count += 1
+            if count >= MAX_FILES_PER_ROOT:
+                break
+    return index
 
-async def periodic_refresh(folders_to_index):
-    global _file_index_cache
-    while True:
-        await asyncio.sleep(120)  # Refresh index every 2 minutes
-        logger.info("Refreshing file index in background...")
-        try:
-            new_index = await index_files(folders_to_index)
-            async with _indexing_lock:
-                _file_index_cache = new_index
-            logger.info("Background file index refresh complete.")
-        except Exception as e:
-            logger.error(f"Error refreshing file index in background: {e}")
 
-async def search_file(query, index):
-    from fuzzywuzzy import process
-    choices = [item["name"] for item in index]
-    if not choices:
-        logger.warning("⚠ No files indexed to search from.")
+_index: Optional[Dict[str, str]] = None
+_index_built_at = 0.0
+_index_lock: Optional[asyncio.Lock] = None
+_refresh_task: Optional[asyncio.Task] = None
+_background_tasks: set = set()
+
+
+async def _rebuild_index() -> Dict[str, str]:
+    global _index, _index_built_at
+    started = time.perf_counter()
+    new_index = await asyncio.to_thread(_build_index_sync, _index_roots())
+    _index, _index_built_at = new_index, time.monotonic()
+    logger.info(f"Indexed {len(new_index)} files in {time.perf_counter() - started:.2f}s")
+    return new_index
+
+
+async def get_index() -> Dict[str, str]:
+    """Returns the file index. Builds it on first use; afterwards refreshes stale indexes in the background."""
+    global _index_lock, _refresh_task
+    if _index is None:
+        if _index_lock is None:
+            _index_lock = asyncio.Lock()
+        async with _index_lock:
+            if _index is None:
+                return await _rebuild_index()
+    if time.monotonic() - _index_built_at > INDEX_TTL_SECONDS and (_refresh_task is None or _refresh_task.done()):
+        _refresh_task = asyncio.create_task(_rebuild_index())
+    return _index
+
+
+def search_file(query: str, index: Dict[str, str]) -> Optional[str]:
+    if not index:
         return None
-
-    best_match, score = process.extractOne(query, choices)
-    logger.info(f"🔍 Matched '{query}' to '{best_match}' (Score: {score})")
-    if score > 70:
-        for item in index:
-            if item["name"] == best_match:
-                return item
+    if query in index:
+        return index[query]
+    if process is None:
+        logger.error("rapidfuzz is not installed; fuzzy file search is unavailable.")
+        return None
+    match = process.extractOne(query, index.keys(), scorer=fuzz.WRatio, score_cutoff=FUZZY_MIN_SCORE)
+    if match:
+        name, score, _ = match
+        logger.info(f"Matched '{query}' to '{name}' (score {score:.0f})")
+        return index[name]
     return None
 
-async def open_file(item):
+
+def _focus_window_sync(title_keyword: str) -> None:
+    if not gw:
+        return
+    title_keyword = title_keyword.lower()
     try:
-        logger.info(f"📂 Opening File: {item['path']}")
-        if os.name == 'nt':
-            os.startfile(item["path"])
-        else:
-            subprocess.call(['open' if sys.platform == 'darwin' else 'xdg-open', item["path"]])
-        await focus_window(item["name"])
-        return f"✅ File opened: {item['name']}"
+        for window in gw.getAllWindows():
+            if title_keyword in window.title.lower():
+                if window.isMinimized:
+                    window.restore()
+                window.activate()
+                return
     except Exception as e:
-        logger.error(f"❌ Error opening file: {e}")
-        return f"❌ Failed to open file: {e}"
+        logger.debug(f"Could not focus window: {e}")
+
+
+async def _focus_later(title_keyword: str) -> None:
+    await asyncio.sleep(1.5)  # give the app time to create its window
+    await asyncio.to_thread(_focus_window_sync, title_keyword)
+
+
+def _open_path(target: str) -> None:
+    if os.name == "nt":
+        os.startfile(target)
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", target])
+
 
 def clean_name(name: str) -> str:
-    cleaned = name.lower().strip()
-    for prefix in ["open ", "run ", "launch ", "start ", "play "]:
+    cleaned = name.lower().strip().strip("\"'")
+    for prefix in ("open ", "run ", "launch ", "start ", "play "):
         if cleaned.startswith(prefix):
             cleaned = cleaned[len(prefix):].strip()
+    if cleaned.startswith("the "):
+        cleaned = cleaned[4:]
     return cleaned
+
 
 @function_tool
 async def Play_file(name: str) -> str:
     """
-    Searches for and opens a file, folder, or system application by name on the user's computer.
+    Opens an application, folder, drive, or file on the user's computer by name.
 
-    Use this tool when the user wants to open an application (like Notepad, Calculator, Chrome, Paint),
-    a system folder (like Downloads, Desktop, Documents), or any files they specify.
+    Use this when the user wants to open an app (Notepad, Calculator, Chrome, Paint, Spotify),
+    a folder (Downloads, Desktop, Documents), a drive (C drive, D drive), or a file
+    (for example "project report.pdf" or a song name).
 
-    Arguments:
-    name: The name of the file, folder, or application to open (e.g. "notepad", "downloads", "project report.pdf").
+    Args:
+        name: Name of the app, folder, drive or file to open.
     """
     cleaned = clean_name(name)
-    logger.info(f"Play_file invoked with name: {name} (cleaned: {cleaned})")
+    logger.info(f"Play_file: {name!r} -> {cleaned!r}")
+    if not cleaned:
+        return "Please tell me what to open."
 
-    # 1. Check if it's a common application
-    if cleaned in COMMON_APPS:
-        app_exe = COMMON_APPS[cleaned]
-        try:
-            logger.info(f"Launching application: {app_exe}")
-            subprocess.Popen(app_exe, shell=True)
-            return f"✅ Opened application: {name}"
-        except Exception as e:
-            logger.error(f"Error launching {app_exe}: {e}")
-            return f"❌ Failed to open application {name}: {e}"
-
-    # 2. Check if the name exists in PATH as an executable
-    exe_path = shutil.which(cleaned) or shutil.which(cleaned + ".exe")
-    if exe_path:
-        try:
-            logger.info(f"Launching from PATH: {exe_path}")
-            subprocess.Popen(exe_path, shell=True)
-            return f"✅ Opened application: {name}"
-        except Exception as e:
-            logger.error(f"Error launching {exe_path}: {e}")
-            return f"❌ Failed to open application {name}: {e}"
-
-    # 3. Check if it's a common folder
-    if cleaned in COMMON_FOLDERS:
-        folder_path = COMMON_FOLDERS[cleaned]
-        if os.path.exists(folder_path):
-            try:
-                logger.info(f"Opening folder: {folder_path}")
-                os.startfile(folder_path)
-                return f"✅ Opened folder: {name}"
-            except Exception as e:
-                logger.error(f"Error opening folder {folder_path}: {e}")
-                return f"❌ Failed to open folder {name}: {e}"
-
-    # 4. Handle C/D drives directly
-    if cleaned in ["d drive", "d:", "d:/"]:
-        if os.path.exists("D:/"):
-            os.startfile("D:/")
-            return "✅ Opened D drive."
-        else:
-            return "❌ D drive is not available."
-    if cleaned in ["c drive", "c:", "c:/"]:
-        os.startfile("C:/")
-        return "✅ Opened C drive."
-
-    # 5. Search for files in indexed directories (cached in-memory)
-    user_home = os.path.expanduser("~")
-    folders_to_index = [
-        os.path.join(user_home, "Desktop"),
-        os.path.join(user_home, "Documents"),
-        os.path.join(user_home, "Downloads"),
-        os.getcwd() # Workspace folder
-    ]
-    if os.path.exists("D:/"):
-        folders_to_index.append("D:/")
-
-    index = await get_or_build_index(folders_to_index)
-    item = await search_file(cleaned, index)
-    if item:
-        return await open_file(item)
-    
-    # 6. Fallback - try running it as a generic shell start command
     try:
-        logger.info(f"Fallback: running start command for {cleaned}")
-        subprocess.Popen(f"start {cleaned}", shell=True)
-        return f"✅ Executed start command for: {name}"
+        # 1. Known applications
+        if cleaned in COMMON_APPS:
+            _open_path(COMMON_APPS[cleaned])
+            return f"Opened {name}."
+
+        # 2. Known folders and drives
+        folder = COMMON_FOLDERS.get(cleaned) or DRIVES.get(cleaned)
+        if folder:
+            if not os.path.exists(folder):
+                return f"{name} is not available on this computer."
+            _open_path(folder)
+            return f"Opened {name}."
+
+        # 3. Executables on PATH
+        exe_path = shutil.which(cleaned) or shutil.which(cleaned.replace(" ", ""))
+        if exe_path:
+            subprocess.Popen([exe_path])
+            return f"Opened {name}."
+
+        # 4. Files in the user's folders (cached index, fuzzy matched)
+        path = search_file(cleaned, await get_index())
+        if path:
+            _open_path(path)
+            task = asyncio.create_task(_focus_later(os.path.splitext(os.path.basename(path))[0]))
+            _background_tasks.add(task)
+            task.add_done_callback(_background_tasks.discard)
+            return f"Opened file {os.path.basename(path)}."
+
+        # 5. Last resort: let Windows resolve a registered app name (no shell, plain names only)
+        if os.name == "nt" and SAFE_NAME.match(cleaned):
+            try:
+                _open_path(cleaned.replace(" ", "") + ".exe" if "." not in cleaned else cleaned)
+                return f"Opened {name}."
+            except OSError:
+                pass
     except Exception as e:
-        logger.error(f"Fallback run failed: {e}")
-        return f"❌ Could not find or open any application, folder, or file named '{name}'."
+        logger.error(f"Failed to open {name!r}: {e}")
+        return f"I couldn't open {name}: {e}"
+
+    return f"I couldn't find any application, folder or file named {name}."
