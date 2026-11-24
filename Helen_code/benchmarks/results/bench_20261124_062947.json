@@ -1,0 +1,42 @@
+{
+  "timestamp": 1795481987.3023093,
+  "questions": [
+    "q1_capital"
+  ],
+  "rounds": 1,
+  "runs": [
+    {
+      "profile": "baseline",
+      "all": {
+        "n": 1,
+        "mean": 5187,
+        "p50": 5187,
+        "p90": 5187,
+        "min": 5187,
+        "max": 5187
+      },
+      "plain": {
+        "n": 1,
+        "mean": 5187,
+        "p50": 5187,
+        "p90": 5187,
+        "min": 5187,
+        "max": 5187
+      },
+      "tool": {
+        "n": 0
+      },
+      "timeouts": 0,
+      "samples": [
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q1_capital",
+          "latency_ms": 5187,
+          "speech_end_wall": 1795481976.859,
+          "onset_wall": 1795481982.046
+        }
+      ]
+    }
+  ]
+}

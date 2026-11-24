@@ -1,0 +1,51 @@
+{
+  "timestamp": 1795478251.3141155,
+  "questions": [
+    "q1_capital",
+    "q2_spider"
+  ],
+  "rounds": 1,
+  "runs": [
+    {
+      "profile": "baseline",
+      "all": {
+        "n": 2,
+        "mean": 7645,
+        "p50": 7645,
+        "p90": 8166,
+        "min": 6994,
+        "max": 8296
+      },
+      "plain": {
+        "n": 2,
+        "mean": 7645,
+        "p50": 7645,
+        "p90": 8166,
+        "min": 6994,
+        "max": 8296
+      },
+      "tool": {
+        "n": 0
+      },
+      "timeouts": 0,
+      "samples": [
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q1_capital",
+          "latency_ms": 6994,
+          "speech_end_wall": 1795478224.458,
+          "onset_wall": 1795478231.452
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q2_spider",
+          "latency_ms": 8296,
+          "speech_end_wall": 1795478237.969,
+          "onset_wall": 1795478246.265
+        }
+      ]
+    }
+  ]
+}

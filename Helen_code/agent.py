@@ -12,18 +12,23 @@ import time
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentSession, ChatContext, room_io
-from livekit.plugins import google, noise_cancellation, openai
+from livekit.plugins import google, noise_cancellation, openai, silero
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("helen")
 
 load_dotenv()
 
+import json
+
 from config_manager import DEFAULT_GOOGLE_MODEL, ConfigManager
 from Helen_file_opner import Play_file
 from Helen_google_search import get_current_datetime, google_search
 from Helen_prompts import load_prompts
 from helen_get_whether import get_weather
+from gated_realtime import GatedRealtimeModel
+from latency_profiles import gate_audio, local_vad_silence, model_kwargs, model_override, resolve_profile, use_noise_cancellation
+from latency_tracker import LatencyTracker
 from memory_loop import MemoryExtractor
 from memory_store import ConversationMemory
 
@@ -51,7 +56,7 @@ class Assistant(Agent):
         )
 
 
-def build_llm():
+def build_llm(latency_profile: str = "baseline"):
     """Returns (realtime_model, provider_name)."""
     llm_config = config.get_llm_config()
     provider = llm_config.get("provider", "google")
@@ -68,13 +73,19 @@ def build_llm():
     if provider != "google":
         logger.error(f"Unsupported LLM provider: {provider}. Falling back to Google.")
         model_name = DEFAULT_GOOGLE_MODEL
+    model_name = model_override(latency_profile) or model_name
 
     api_key = config.get_api_key("google")
     if not api_key:
         raise ValueError("Google API key is required when using the Google provider")
     voice = llm_config.get("voice") or "Puck"
-    logger.info(f"Using LLM Provider: google, Model: {model_name}, Voice: {voice}")
-    return google.realtime.RealtimeModel(model=model_name, api_key=api_key, voice=voice), "google"
+    logger.info(f"Using LLM Provider: google, Model: {model_name}, Voice: {voice}, Latency profile: {latency_profile}")
+    return (
+        (GatedRealtimeModel if gate_audio(latency_profile) else google.realtime.RealtimeModel)(
+            model=model_name, api_key=api_key, voice=voice, **model_kwargs(latency_profile)
+        ),
+        "google",
+    )
 
 
 async def init_memory(user_id: str) -> tuple[ConversationMemory, str]:
@@ -93,9 +104,24 @@ async def load_memory_context(memory: ConversationMemory) -> str:
     return "\n\nKNOWN USER HISTORY:\n" + "\n".join(f"- {m}" for m in memories)
 
 
+def _room_metadata(ctx: agents.JobContext) -> dict:
+    try:
+        return json.loads(ctx.job.room.metadata or "{}")
+    except (ValueError, AttributeError):
+        return {}
+
+
 async def entrypoint(ctx: agents.JobContext):
     started = time.perf_counter()
     config.load_config()
+    if os.getenv("HELEN_LATENCY_TRACE"):
+        import gemini_input_probe
+
+        gemini_input_probe.install()
+
+    metadata = _room_metadata(ctx)
+    is_benchmark = bool(metadata.get("benchmark"))
+    latency_profile = resolve_profile(ctx.job.room.metadata, config.get("latency_profile"))
 
     user_id = config.get_user_id()
     full_name = config.get_full_name()
@@ -112,13 +138,25 @@ async def entrypoint(ctx: agents.JobContext):
         content=f"The user's spoken name is {full_name}.{memory_str}",
     )
 
-    session = AgentSession()
+    vad_silence = local_vad_silence(latency_profile)
+    if vad_silence is not None:
+        # Local turn detection: Silero VAD ends the user's turn and tells Gemini explicitly.
+        vad = await asyncio.to_thread(silero.VAD.load, min_silence_duration=vad_silence)
+        session = AgentSession(vad=vad, turn_detection="vad", min_endpointing_delay=0.0)
+    else:
+        session = AgentSession()
 
-    extractor = MemoryExtractor(memory)
-    extractor.attach(session)
-    ctx.add_shutdown_callback(extractor.aclose)
+    # Benchmark rooms must not write synthetic test conversations into the user's memory.
+    if not is_benchmark:
+        extractor = MemoryExtractor(memory)
+        extractor.attach(session)
+        ctx.add_shutdown_callback(extractor.aclose)
 
-    llm_instance, provider = build_llm()
+    tracker = LatencyTracker(latency_profile, ctx.job.room.name)
+    tracker.attach(session)
+    ctx.add_shutdown_callback(tracker.aclose)
+
+    llm_instance, provider = build_llm(latency_profile)
 
     await session.start(
         room=ctx.room,
@@ -129,11 +167,18 @@ async def entrypoint(ctx: agents.JobContext):
             tools=build_tools(provider),
         ),
         room_options=room_io.RoomOptions(
-            audio_input=room_io.AudioInputOptions(noise_cancellation=noise_cancellation.BVC()),
+            audio_input=room_io.AudioInputOptions(
+                noise_cancellation=noise_cancellation.BVC() if use_noise_cancellation(latency_profile) else None
+            ),
         ),
     )
 
-    await session.generate_reply(instructions=reply_prompt)
+    # Some Live models (e.g. gemini-3.1) do not accept mid-session instructions, so they cannot
+    # be prompted to greet first; the user simply speaks first.
+    if llm_instance.capabilities.mutable_chat_context:
+        await session.generate_reply(instructions=reply_prompt)
+    else:
+        logger.info("Model does not support generate_reply; skipping spoken greeting.")
 
 
 def wait_for_config() -> None:

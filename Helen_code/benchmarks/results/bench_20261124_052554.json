@@ -1,0 +1,52 @@
+{
+  "timestamp": 1795478154.2964075,
+  "questions": [
+    "q1_capital",
+    "t2_time"
+  ],
+  "rounds": 1,
+  "runs": [
+    {
+      "profile": "baseline",
+      "all": {
+        "n": 2,
+        "mean": 9371,
+        "p50": 9371,
+        "p90": 11593,
+        "min": 6593,
+        "max": 12149
+      },
+      "plain": {
+        "n": 1,
+        "mean": 6593,
+        "p50": 6593,
+        "p90": 6593,
+        "min": 6593,
+        "max": 6593
+      },
+      "tool": {
+        "n": 1,
+        "mean": 12149,
+        "p50": 12149,
+        "p90": 12149,
+        "min": 12149,
+        "max": 12149
+      },
+      "timeouts": 0,
+      "samples": [
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q1_capital",
+          "latency_ms": 6593
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "t2_time",
+          "latency_ms": 12149
+        }
+      ]
+    }
+  ]
+}

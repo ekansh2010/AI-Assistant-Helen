@@ -37,6 +37,22 @@
 
 ---
 
+## ⚡ Latency Engineering
+
+Helen's voice response time was measured end-to-end with a custom benchmark bot that speaks into a
+live LiveKit room, then traced stage by stage through the pipeline. The stock Gemini Live setup
+**got slower with every exchange** because the session fell behind on a continuous microphone
+stream. A speech-gated input layer with `audio_stream_end` flushing fixed it:
+
+| | median | p90 | missed replies |
+|---|---|---|---|
+| Before | 12.0 s | 19.8 s | 5 / 16 |
+| **After** | **3.1 s** | **3.4 s** | **0 / 16** |
+
+Full investigation, methodology and reproduction steps: [`Helen_code/benchmarks/README.md`](Helen_code/benchmarks/README.md).
+
+---
+
 ## 🛠️ Architecture & Tech Stack
 
 ### 1. Frontend

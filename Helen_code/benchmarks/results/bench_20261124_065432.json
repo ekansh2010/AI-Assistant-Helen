@@ -1,0 +1,87 @@
+{
+  "timestamp": 1795483472.141561,
+  "questions": [
+    "q1_capital",
+    "q2_spider",
+    "q3_math",
+    "q4_fact",
+    "q5_planet",
+    "q6_color"
+  ],
+  "rounds": 1,
+  "runs": [
+    {
+      "profile": "default_check",
+      "all": {
+        "n": 6,
+        "mean": 2434,
+        "p50": 2334,
+        "p90": 2905,
+        "min": 2001,
+        "max": 3356
+      },
+      "plain": {
+        "n": 6,
+        "mean": 2434,
+        "p50": 2334,
+        "p90": 2905,
+        "min": 2001,
+        "max": 3356
+      },
+      "tool": {
+        "n": 0
+      },
+      "timeouts": 0,
+      "samples": [
+        {
+          "profile": "default_check",
+          "round": 0,
+          "question": "q1_capital",
+          "latency_ms": 3356,
+          "speech_end_wall": 1795483406.539,
+          "onset_wall": 1795483409.895
+        },
+        {
+          "profile": "default_check",
+          "round": 0,
+          "question": "q2_spider",
+          "latency_ms": 2001,
+          "speech_end_wall": 1795483420.536,
+          "onset_wall": 1795483422.537
+        },
+        {
+          "profile": "default_check",
+          "round": 0,
+          "question": "q3_math",
+          "latency_ms": 2123,
+          "speech_end_wall": 1795483428.486,
+          "onset_wall": 1795483430.609
+        },
+        {
+          "profile": "default_check",
+          "round": 0,
+          "question": "q4_fact",
+          "latency_ms": 2454,
+          "speech_end_wall": 1795483438.041,
+          "onset_wall": 1795483440.495
+        },
+        {
+          "profile": "default_check",
+          "round": 0,
+          "question": "q5_planet",
+          "latency_ms": 2262,
+          "speech_end_wall": 1795483453.006,
+          "onset_wall": 1795483455.269
+        },
+        {
+          "profile": "default_check",
+          "round": 0,
+          "question": "q6_color",
+          "latency_ms": 2405,
+          "speech_end_wall": 1795483463.831,
+          "onset_wall": 1795483466.236
+        }
+      ]
+    }
+  ]
+}

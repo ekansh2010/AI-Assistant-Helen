@@ -1,0 +1,490 @@
+{
+  "timestamp": 1795482987.0584767,
+  "questions": [
+    "q1_capital",
+    "q2_spider",
+    "q3_math",
+    "q4_fact",
+    "q5_planet",
+    "q6_color",
+    "t1_weather",
+    "t2_time"
+  ],
+  "rounds": 2,
+  "runs": [
+    {
+      "profile": "baseline",
+      "all": {
+        "n": 11,
+        "mean": 12165,
+        "p50": 11998,
+        "p90": 19826,
+        "min": 3741,
+        "max": 23242
+      },
+      "plain": {
+        "n": 9,
+        "mean": 10767,
+        "p50": 8712,
+        "p90": 17833,
+        "min": 3741,
+        "max": 23242
+      },
+      "tool": {
+        "n": 2,
+        "mean": 18456,
+        "p50": 18456,
+        "p90": 19552,
+        "min": 17087,
+        "max": 19826
+      },
+      "timeouts": 5,
+      "samples": [
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q1_capital",
+          "latency_ms": 5902,
+          "speech_end_wall": 1795482187.929,
+          "onset_wall": 1795482193.831
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q2_spider",
+          "latency_ms": 7335,
+          "speech_end_wall": 1795482200.562,
+          "onset_wall": 1795482207.897
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q3_math",
+          "latency_ms": 8712,
+          "speech_end_wall": 1795482213.722,
+          "onset_wall": 1795482222.433
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q4_fact",
+          "latency_ms": 11998,
+          "speech_end_wall": 1795482229.963,
+          "onset_wall": 1795482241.961
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q5_planet",
+          "latency_ms": 14557,
+          "speech_end_wall": 1795482253.301,
+          "onset_wall": 1795482267.858
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "q6_color",
+          "latency_ms": 16481,
+          "speech_end_wall": 1795482276.51,
+          "onset_wall": 1795482292.991
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "t1_weather",
+          "latency_ms": 19826,
+          "speech_end_wall": 1795482300.167,
+          "onset_wall": 1795482319.993
+        },
+        {
+          "profile": "baseline",
+          "round": 0,
+          "question": "t2_time",
+          "latency_ms": null,
+          "speech_end_wall": 1795482333.484,
+          "onset_wall": null
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "q1_capital",
+          "latency_ms": null,
+          "speech_end_wall": 1795482361.499,
+          "onset_wall": null
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "q2_spider",
+          "latency_ms": null,
+          "speech_end_wall": 1795482389.836,
+          "onset_wall": null
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "q3_math",
+          "latency_ms": 3741,
+          "speech_end_wall": 1795482417.583,
+          "onset_wall": 1795482421.324
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "q4_fact",
+          "latency_ms": 23242,
+          "speech_end_wall": 1795482428.242,
+          "onset_wall": 1795482451.484
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "q5_planet",
+          "latency_ms": 4933,
+          "speech_end_wall": 1795482459.198,
+          "onset_wall": 1795482464.131
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "q6_color",
+          "latency_ms": null,
+          "speech_end_wall": 1795482475.154,
+          "onset_wall": null
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "t1_weather",
+          "latency_ms": 17087,
+          "speech_end_wall": 1795482503.499,
+          "onset_wall": 1795482520.587
+        },
+        {
+          "profile": "baseline",
+          "round": 1,
+          "question": "t2_time",
+          "latency_ms": null,
+          "speech_end_wall": 1795482527.099,
+          "onset_wall": null
+        }
+      ]
+    },
+    {
+      "profile": "gated",
+      "all": {
+        "n": 16,
+        "mean": 3631,
+        "p50": 3420,
+        "p90": 4502,
+        "min": 2212,
+        "max": 7784
+      },
+      "plain": {
+        "n": 12,
+        "mean": 3178,
+        "p50": 3000,
+        "p90": 4031,
+        "min": 2212,
+        "max": 4388
+      },
+      "tool": {
+        "n": 4,
+        "mean": 4992,
+        "p50": 4243,
+        "p90": 6833,
+        "min": 3700,
+        "max": 7784
+      },
+      "timeouts": 0,
+      "samples": [
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "q1_capital",
+          "latency_ms": 3141,
+          "speech_end_wall": 1795482573.714,
+          "onset_wall": 1795482576.855
+        },
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "q2_spider",
+          "latency_ms": 2212,
+          "speech_end_wall": 1795482583.332,
+          "onset_wall": 1795482585.544
+        },
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "q3_math",
+          "latency_ms": 2856,
+          "speech_end_wall": 1795482591.48,
+          "onset_wall": 1795482594.336
+        },
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "q4_fact",
+          "latency_ms": 2881,
+          "speech_end_wall": 1795482601.564,
+          "onset_wall": 1795482604.445
+        },
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "q5_planet",
+          "latency_ms": 4066,
+          "speech_end_wall": 1795482615.849,
+          "onset_wall": 1795482619.915
+        },
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "q6_color",
+          "latency_ms": 2457,
+          "speech_end_wall": 1795482628.042,
+          "onset_wall": 1795482630.499
+        },
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "t1_weather",
+          "latency_ms": 3871,
+          "speech_end_wall": 1795482637.385,
+          "onset_wall": 1795482641.256
+        },
+        {
+          "profile": "gated",
+          "round": 0,
+          "question": "t2_time",
+          "latency_ms": 3700,
+          "speech_end_wall": 1795482654.21,
+          "onset_wall": 1795482657.91
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "q1_capital",
+          "latency_ms": 3698,
+          "speech_end_wall": 1795482668.253,
+          "onset_wall": 1795482671.952
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "q2_spider",
+          "latency_ms": 2870,
+          "speech_end_wall": 1795482678.641,
+          "onset_wall": 1795482681.511
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "q3_math",
+          "latency_ms": 2727,
+          "speech_end_wall": 1795482687.373,
+          "onset_wall": 1795482690.101
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "q4_fact",
+          "latency_ms": 3120,
+          "speech_end_wall": 1795482697.925,
+          "onset_wall": 1795482701.045
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "q5_planet",
+          "latency_ms": 3716,
+          "speech_end_wall": 1795482712.387,
+          "onset_wall": 1795482716.102
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "q6_color",
+          "latency_ms": 4388,
+          "speech_end_wall": 1795482724.285,
+          "onset_wall": 1795482728.673
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "t1_weather",
+          "latency_ms": 7784,
+          "speech_end_wall": 1795482735.603,
+          "onset_wall": 1795482743.386
+        },
+        {
+          "profile": "gated",
+          "round": 1,
+          "question": "t2_time",
+          "latency_ms": 4615,
+          "speech_end_wall": 1795482756.425,
+          "onset_wall": 1795482761.04
+        }
+      ]
+    },
+    {
+      "profile": "gated_fast",
+      "all": {
+        "n": 16,
+        "mean": 3002,
+        "p50": 3138,
+        "p90": 3430,
+        "min": 2186,
+        "max": 4060
+      },
+      "plain": {
+        "n": 12,
+        "mean": 2870,
+        "p50": 2820,
+        "p90": 3413,
+        "min": 2186,
+        "max": 3441
+      },
+      "tool": {
+        "n": 4,
+        "mean": 3398,
+        "p50": 3212,
+        "p90": 3819,
+        "min": 3109,
+        "max": 4060
+      },
+      "timeouts": 0,
+      "samples": [
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "q1_capital",
+          "latency_ms": 3441,
+          "speech_end_wall": 1795482794.21,
+          "onset_wall": 1795482797.652
+        },
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "q2_spider",
+          "latency_ms": 2314,
+          "speech_end_wall": 1795482804.425,
+          "onset_wall": 1795482806.739
+        },
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "q3_math",
+          "latency_ms": 2387,
+          "speech_end_wall": 1795482812.595,
+          "onset_wall": 1795482814.982
+        },
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "q4_fact",
+          "latency_ms": 2186,
+          "speech_end_wall": 1795482822.592,
+          "onset_wall": 1795482824.778
+        },
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "q5_planet",
+          "latency_ms": 3195,
+          "speech_end_wall": 1795482836.736,
+          "onset_wall": 1795482839.931
+        },
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "q6_color",
+          "latency_ms": 2753,
+          "speech_end_wall": 1795482848.743,
+          "onset_wall": 1795482851.497
+        },
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "t1_weather",
+          "latency_ms": 3109,
+          "speech_end_wall": 1795482858.989,
+          "onset_wall": 1795482862.097
+        },
+        {
+          "profile": "gated_fast",
+          "round": 0,
+          "question": "t2_time",
+          "latency_ms": 3257,
+          "speech_end_wall": 1795482876.133,
+          "onset_wall": 1795482879.39
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "q1_capital",
+          "latency_ms": 3363,
+          "speech_end_wall": 1795482889.49,
+          "onset_wall": 1795482892.854
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "q2_spider",
+          "latency_ms": 3342,
+          "speech_end_wall": 1795482899.7,
+          "onset_wall": 1795482903.042
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "q3_math",
+          "latency_ms": 3419,
+          "speech_end_wall": 1795482908.909,
+          "onset_wall": 1795482912.329
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "q4_fact",
+          "latency_ms": 2676,
+          "speech_end_wall": 1795482919.846,
+          "onset_wall": 1795482922.522
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "q5_planet",
+          "latency_ms": 2479,
+          "speech_end_wall": 1795482934.524,
+          "onset_wall": 1795482937.003
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "q6_color",
+          "latency_ms": 2887,
+          "speech_end_wall": 1795482945.561,
+          "onset_wall": 1795482948.448
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "t1_weather",
+          "latency_ms": 4060,
+          "speech_end_wall": 1795482955.995,
+          "onset_wall": 1795482960.055
+        },
+        {
+          "profile": "gated_fast",
+          "round": 1,
+          "question": "t2_time",
+          "latency_ms": 3167,
+          "speech_end_wall": 1795482974.265,
+          "onset_wall": 1795482977.433
+        }
+      ]
+    }
+  ]
+}
