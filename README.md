@@ -1,196 +1,101 @@
-# 🤖 AI Assistant Helen
+<div align="center">
 
-<p align="center">
-  <b>A Futuristic, Real-Time AI Voice Assistant & Desktop Automation Companion</b>
-</p>
+# 🤖 Helen — Your AI Voice Assistant
 
-<p align="center">
-  Built with Next.js 15 • React 19 • Python • LiveKit Agents • Gemini Realtime • Mem0
-</p>
+**Talk to your computer like you'd talk to a friend.**
+Helen listens, answers out loud, remembers you, and gets things done.
 
----
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![LiveKit](https://img.shields.io/badge/LiveKit-Agents-FF6B6B)
+![Gemini](https://img.shields.io/badge/Google-Gemini_Live-4285F4?logo=google&logoColor=white)
 
-## 📌 Overview
+<img src=".github/assets/readme-hero-dark.webp" alt="Helen AI Assistant" width="720" />
 
-**Helen** is an advanced real-time voice assistant combining a next-generation React/Next.js frontend with a Python LiveKit Agents backend. Inspired by cinematic AI interfaces, Helen provides an immersive, interactive HUD cockpit while performing seamless speech interaction, persistent memory indexing, web searches, live weather queries, and local desktop automation.
-
----
-
-## 🎯 Key Features
-
-- **Real-Time Speech Interaction**: Low-latency voice-to-voice communication powered by LiveKit and Gemini's Audio model.
-- **Dynamic Language Selection**: Support for Hindi, English, and Hinglish. Telemetry readouts display active spoken language config dynamically.
-- **Futuristic AI HUD Cockpit**: Sleek sci-fi dashboard utilizing:
-  - Concentric rotating technological rings.
-  - Translucent holographic floating cards with neon corner brackets.
-  - Simulated real-time CPU & RAM dials using rotating SVG radial circle progress meters.
-  - State-reactive ambient glows (listening, thinking, speaking, and standby) changing the visual state dynamically.
-- **Monospace Neon Terminal Chats**: Monospace speech transcription bubbles formatted in glowing cyan for Helen and deep purple for the user.
-- **Continuous Listening**: Continuous hands-free uplink stream bypassing frequent auto-muting watchdogs.
-- **Intelligent Windows Desktop Automation**:
-  - Launch standard applications (`notepad`, `calc`, `chrome`, `cmd`, etc.) and system command routes.
-  - Query folders (Desktop, Documents, Downloads, Workspace) dynamically.
-  - Background directory indexing with cache invalidation to respond instantly.
-- **Location-Aware Datetime & Weather**: Resolves location coordinates and timezone offsets dynamically to calculate local time and coordinate weather widgets.
-- **Web Search Integration**: Performs live Google searches using Google Custom Search engine and reads/translates context.
-- **Persistent Long-Term Memory**: Integrates Mem0 Cloud memory persistence for contextual continuity across session reboots.
+</div>
 
 ---
 
-## ⚡ Latency Engineering
+## ✨ What is Helen?
 
-Helen's voice response time was measured end-to-end with a custom benchmark bot that speaks into a
-live LiveKit room, then traced stage by stage through the pipeline. The stock Gemini Live setup
-**got slower with every exchange** because the session fell behind on a continuous microphone
-stream. A speech-gated input layer with `audio_stream_end` flushing fixed it:
+Helen is a **real-time voice assistant** with a futuristic, sci-fi style dashboard. You press start and simply speak. Helen hears you, thinks, and replies in a natural voice within about **3 seconds**.
 
-| | median | p90 | missed replies |
-|---|---|---|---|
-| Before | 12.0 s | 19.8 s | 5 / 16 |
-| **After** | **3.1 s** | **3.4 s** | **0 / 16** |
+She can do more than chat. Helen can check the weather, tell you the time where you are, search the web, and open apps, folders, or files on your Windows PC. She also **remembers things about you** between conversations, so she gets more personal over time.
 
-Full investigation, methodology and reproduction steps: [`Helen_code/benchmarks/README.md`](Helen_code/benchmarks/README.md).
+## 🎯 What Helen can do
 
----
+| | Feature | Example |
+|---|---|---|
+| 🎙️ | **Voice conversations** | Just talk; Helen talks back |
+| 🌦️ | **Live weather** | "What's the weather in Delhi?" |
+| 🕐 | **Local date and time** | "What time is it?" |
+| 🔎 | **Web search** | "Who won the match yesterday?" |
+| 🖥️ | **Open apps and files** | "Open Chrome" · "Open my project report" |
+| 🧠 | **Long-term memory** | Remembers your name, likes and past chats |
+| 🌐 | **Many languages** | English, Hindi, Hinglish and more |
+| 🛸 | **Sci-fi dashboard** | Glowing rings, live status, chat transcript |
 
-## 🛠️ Architecture & Tech Stack
+## ⚡ Speed: from 12 seconds to 3
 
-### 1. Frontend
+At first, Helen got slower with every question. After measuring the problem with a custom test bot, the fix was to send audio to the AI **only while you are speaking** and to tell it clearly when you've stopped.
 
-- **Framework**: Next.js 15 (App Router), React 19, TypeScript
-- **Styling**: Tailwind CSS
-- **RTC Streaming**: LiveKit Client SDK
-- **Animation**: Motion (Framer Motion)
-- **UI Components**: Shadcn UI & Lucide Icons
+| | Typical reply time | Missed replies |
+|---|---|---|
+| Before | 12.0 s | 5 out of 16 |
+| **After** | **3.1 s** | **0 out of 16** |
 
-### 2. Backend
+## 🧩 How it works
 
-- **Core**: Python 3.10+ (Asyncio event loop)
-- **Agent Framework**: LiveKit Agents SDK
-- **Model**: Google Gemini Pro Realtime (via Gemini API)
-- **Memory**: Mem0
-- **Automation**: PyAutoGUI, PyGetWindow, PyWin32, Pynput
+```mermaid
+flowchart LR
+    A[🧑 You speak] --> B[🌐 Helen web app]
+    B -- live audio --> C[📡 LiveKit]
+    C --> D[🐍 Helen agent]
+    D <--> E[✨ Gemini AI]
+    D <--> F[🛠️ Tools: weather, search, open apps]
+    D <--> G[🧠 Memory]
+    D -- spoken reply --> C --> B --> H[🔊 You hear Helen]
+```
 
----
+1. The **web app** captures your voice and plays Helen's replies.
+2. **LiveKit** carries the audio both ways in real time.
+3. The **Helen agent** (Python) passes your voice to **Google Gemini**, which understands it and replies in speech.
+4. When needed, Gemini asks Helen to use a **tool** (weather, search, open a file) and uses the answer in its reply.
+5. Each conversation is saved to **memory**, so Helen remembers you next time.
 
-## ⚙️ Installation & Setup
+## 🛠️ Built with
 
-### Prerequisites
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion
+- **Voice and AI:** LiveKit Agents, Google Gemini Live (OpenAI Realtime also supported)
+- **Memory:** Mem0
+- **Tools:** OpenWeather, Google Search, Windows desktop automation
 
-- Node.js (v18+) & `pnpm`
-- Python (v3.10+) & `pip`
-- LiveKit Server instance / Cloud Sandbox API keys
-
----
-
-### Step 1: Clone the Repository
+## 🚀 Run it yourself
 
 ```bash
-git clone https://github.com/your-username/helen-ai.git
-cd helen-ai
+# 1. Backend (Python agent)
+python -m venv venv
+venv\Scripts\activate            # Mac/Linux: source venv/bin/activate
+pip install -r Helen_code/requirements.txt
+python Helen_code/agent.py dev
+
+# 2. Frontend (in a second terminal)
+pnpm install
+pnpm dev
 ```
 
----
+Open **http://localhost:3000**. The first time, a setup page asks for your API keys (LiveKit, Google Gemini, and optionally Mem0 and OpenWeather). Then press start and say hello. 👋
 
-### Step 2: Configure Environment Variables
+## 📚 More details
 
-Create a `.env` (or `.env.local` for frontend) file in both the project root directory and `Helen_code/` folder:
-
-```env
-# LiveKit Credentials
-LIVEKIT_URL=wss://your-project.livekit.cloud
-LIVEKIT_API_KEY=your_livekit_api_key
-LIVEKIT_API_SECRET=your_livekit_api_secret
-
-# AI Models & Services
-GOOGLE_API_KEY=your_gemini_api_key
-MEM0_API_KEY=your_mem0_cloud_key
-
-# Tools
-GOOGLE_SEARCH_API_KEY=your_google_custom_search_key
-SEARCH_ENGINE_ID=your_search_engine_cx_id
-OPENWEATHER_API_KEY=your_openweather_map_key
-```
+- Full technical documentation: [`docs/TECHNICAL.md`](docs/TECHNICAL.md)
+- Speed investigation and test results: [`Helen_code/benchmarks/README.md`](Helen_code/benchmarks/README.md)
 
 ---
 
-### Step 3: Set Up the Python Backend
+<div align="center">
 
-1. Navigate to the codebase directory and create a virtual environment:
-   ```bash
-   python -m venv venv
-   ```
-2. Activate the virtual environment:
-   - **Windows (PowerShell)**:
-     ```powershell
-     .\venv\Scripts\Activate.ps1
-     ```
-   - **Mac/Linux**:
-     ```bash
-     source venv/bin/activate
-     ```
-3. Install the required Python dependencies:
-   ```bash
-   pip install -r Helen_code/requirements.txt
-   ```
-4. Start the backend LiveKit agent:
-   ```bash
-   python Helen_code/agent.py dev
-   ```
+Made with 💙 by **Ekansh Singh** · [GitHub](https://github.com/ekansh2010) · [LinkedIn](https://www.linkedin.com/in/ekansh-singh-005887289/)
 
----
-
-### Step 4: Set Up the Frontend
-
-1. Install Node dependencies using `pnpm`:
-   ```bash
-   pnpm install
-   ```
-2. Start the local Next.js development server:
-   ```bash
-   pnpm dev
-   ```
-3. Open `http://localhost:3000` in your browser.
-
----
-
-## 🔧 Project Configuration
-
-- **User Preferences**: Spoken language, assistant name, and custom wake word thresholds are managed in `user_config.json` (saved dynamically at runtime).
-- **App Branding**: App titles, defaults, and capabilities are configured in [app-config.ts](app-config.ts).
-- **Backend Settings**: Configuration managers read and write directly to system preferences, keeping the core updated.
-
----
-
-## 🧪 Developer Commands
-
-| Command                          | Action                                    |
-| -------------------------------- | ----------------------------------------- |
-| `pnpm dev`                       | Starts frontend development server        |
-| `pnpm build`                     | Compiles frontend production bundle       |
-| `pnpm start`                     | Runs frontend production server           |
-| `pnpm lint`                      | Runs ESLint analysis checks               |
-| `pnpm format`                    | Formats codebase using Prettier           |
-| `python Helen_code/agent.py dev` | Launches backend agent in dev reload mode |
-
----
-
-## 💬 Example Commands
-
-Try speaking to Helen with these instructions:
-
-- _“What is the weather in New Delhi right now?”_
-- _“Search for latest developments in space exploration.”_
-- _“Open Notepad and write hello world.”_
-- _“Open my downloads folder.”_
-- _“Can you translate this sentence into Spanish?”_
-- _“Increase the system volume.”_
-
----
-
-## 👥 Authors & Contribution
-
-- **Ekansh Singh** - Developer
-- Open source contributions and pull requests are welcome!
-
----
+</div>
