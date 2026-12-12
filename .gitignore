@@ -57,3 +57,7 @@ __pycache__/
 # Helen benchmark scratch output
 Helen_code/benchmarks/runs/
 Helen_code/benchmarks/*.log
+
+# Helen local data (notes, to-dos, offline memory) and personal MCP config
+Helen_code/data/
+/mcp_servers.json

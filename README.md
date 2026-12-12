@@ -33,6 +33,9 @@ She can do more than chat. Helen can check the weather, tell you the time where 
 | 🔎 | **Web search** | "Who won the match yesterday?" |
 | 🖥️ | **Open apps and files** | "Open Chrome" · "Open my project report" |
 | 🧠 | **Long-term memory** | Remembers your name, likes and past chats |
+| 📌 | **Remember on request** | "Remember that my exam is on the 12th" · "What do you know about my exams?" |
+| 📝 | **Notes and to-dos (MCP)** | "Add 'submit report' to my to-do list" · "Note that the lab wifi is on the whiteboard" |
+| 🔌 | **Plug in any MCP server** | Add a filesystem, GitHub or your own MCP server in `mcp_servers.json` |
 | 🌐 | **Many languages** | English, Hindi, Hinglish and more |
 | 🛸 | **Sci-fi dashboard** | Glowing rings, live status, chat transcript |
 
@@ -54,7 +57,8 @@ flowchart LR
     C --> D[🐍 Helen agent]
     D <--> E[✨ Gemini AI]
     D <--> F[🛠️ Tools: weather, search, open apps]
-    D <--> G[🧠 Memory]
+    D <--> G[🧠 Memory: Mem0 + remember/recall tools]
+    D <--> M[🔌 MCP servers: Helen Workspace + your own]
     D -- spoken reply --> C --> B --> H[🔊 You hear Helen]
 ```
 
@@ -62,13 +66,15 @@ flowchart LR
 2. **LiveKit** carries the audio both ways in real time.
 3. The **Helen agent** (Python) passes your voice to **Google Gemini**, which understands it and replies in speech.
 4. When needed, Gemini asks Helen to use a **tool** (weather, search, open a file) and uses the answer in its reply.
-5. Each conversation is saved to **memory**, so Helen remembers you next time.
+5. Each conversation is saved to **memory**, so Helen remembers you next time. Helen can also save a fact the moment you ask (`remember_fact`) and look up older memories mid-conversation (`recall_memory`).
+6. Helen connects to **MCP (Model Context Protocol) servers** at startup and can use their tools. A built-in one, `Helen_code/helen_mcp_server.py`, gives her notes, a to-do list and a PC status check.
 
 ## 🛠️ Built with
 
 - **Frontend:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion
 - **Voice and AI:** LiveKit Agents, Google Gemini Live (OpenAI Realtime also supported)
-- **Memory:** Mem0
+- **Memory:** Mem0 (local JSON fallback when no key)
+- **MCP:** LiveKit Agents MCP client + a FastMCP server
 - **Tools:** OpenWeather, Google Search, Windows desktop automation
 
 ## 🚀 Run it yourself
@@ -84,6 +90,26 @@ python Helen_code/agent.py dev
 pnpm install
 pnpm dev
 ```
+
+### 🎧 Quick test in the terminal (no web app needed)
+
+```bash
+venv\Scripts\python Helen_code/agent.py console
+```
+
+Talk through your microphone. Try: *"Remember that my favourite band is Coldplay"*, then *"What's my favourite band?"*, *"Add buy groceries to my to-do list"*, *"What's on my to-do list?"*, *"How much disk space do I have?"*.
+
+### 🔌 Adding more MCP servers
+
+Copy `mcp_servers.example.json` to `mcp_servers.json` and add servers (local `command` or remote `url`). Helen picks them up the next time a session starts. Set `HELEN_DISABLE_MCP=1` to turn MCP off.
+
+### ✅ Tests
+
+```bash
+venv\Scripts\python -m pytest Helen_code/tests -q
+```
+
+### 🌐 Web app
 
 Open **http://localhost:3000**. The first time, a setup page asks for your API keys (LiveKit, Google Gemini, and optionally Mem0 and OpenWeather). Then press start and say hello. 👋
 

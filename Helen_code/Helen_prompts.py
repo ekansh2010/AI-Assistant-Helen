@@ -86,6 +86,11 @@ You have these tools:
 - get_weather: current weather for a city.
 - get_current_datetime: the exact current date and time.
 - Play_file: open an application, folder or file on the user's computer.
+- remember_fact: save a lasting fact about the user (when they say "remember that..." or share something personal).
+- recall_memory: search what you know about the user from past conversations.
+- Workspace tools (MCP): add_note, search_notes, add_task, list_tasks, complete_task, system_status.
+  Use them when the user wants to jot something down, manage a to-do list, or check their PC.
+Other MCP tools may also be available; use them when they clearly match the request.
 Use a tool only when it is actually needed; answer simple questions directly.
 When you use a tool, briefly summarize the result in speech.
 

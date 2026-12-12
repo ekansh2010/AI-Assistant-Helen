@@ -1,5 +1,5 @@
 # Tested versions - bump together (all livekit-agents/plugins must share a version)
-livekit-agents==1.5.17
+livekit-agents[mcp]==1.5.17   # [mcp] adds Model Context Protocol client support
 livekit-plugins-google==1.5.17
 livekit-plugins-openai==1.5.17
 livekit-plugins-noise-cancellation==0.2.5

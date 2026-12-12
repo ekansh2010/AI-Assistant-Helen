@@ -29,8 +29,10 @@ from helen_get_whether import get_weather
 from gated_realtime import GatedRealtimeModel
 from latency_profiles import gate_audio, local_vad_silence, model_kwargs, model_override, resolve_profile, use_noise_cancellation
 from latency_tracker import LatencyTracker
+from mcp_setup import build_mcp_toolsets
 from memory_loop import MemoryExtractor
 from memory_store import ConversationMemory
+from memory_tools import build_memory_tools
 
 config = ConfigManager()
 
@@ -96,8 +98,7 @@ async def init_memory(user_id: str) -> tuple[ConversationMemory, str]:
 
 
 async def load_memory_context(memory: ConversationMemory) -> str:
-    if not memory.enabled:
-        return "\n(Memory system disabled - stateless mode.)"
+    # Without Mem0 this returns facts saved locally by the remember_fact tool.
     memories = await memory.load_recent(limit=MAX_STARTUP_MEMORIES)
     if not memories:
         return "\n(No previous history found.)"
@@ -158,13 +159,19 @@ async def entrypoint(ctx: agents.JobContext):
 
     llm_instance, provider = build_llm(latency_profile)
 
+    tools = build_tools(provider)
+    # Benchmark rooms stay stateless: no memory writes and no workspace changes.
+    if not is_benchmark:
+        # MCP toolsets: LiveKit connects to each server at agent start and exposes its tools.
+        tools += build_memory_tools(memory) + build_mcp_toolsets()
+
     await session.start(
         room=ctx.room,
         agent=Assistant(
             chat_ctx=initial_ctx,
             llm_instance=llm_instance,
             instructions_text=instructions_prompt,
-            tools=build_tools(provider),
+            tools=tools,
         ),
         room_options=room_io.RoomOptions(
             audio_input=room_io.AudioInputOptions(
