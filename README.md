@@ -11,7 +11,7 @@ Helen listens, answers out loud, remembers you, and gets things done.
 ![LiveKit](https://img.shields.io/badge/LiveKit-Agents-FF6B6B)
 ![Gemini](https://img.shields.io/badge/Google-Gemini_Live-4285F4?logo=google&logoColor=white)
 
-<img src=".github/assets/readme-hero-dark.webp" alt="Helen AI Assistant" width="720" />
+<img src=".github/assets/helen-dashboard.png" alt="Helen AI Assistant Dashboard" width="760" />
 
 </div>
 
@@ -23,30 +23,37 @@ Helen is a **real-time voice assistant** with a futuristic, sci-fi style dashboa
 
 She can do more than chat. Helen can check the weather, tell you the time where you are, search the web, and open apps, folders, or files on your Windows PC. She also **remembers things about you** between conversations, so she gets more personal over time.
 
+## 📸 Screenshots
+
+| Voice HUD Dashboard                                                                          | Initial System Configuration                                                             |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| <img src=".github/assets/helen-dashboard.png" alt="Helen Voice HUD Dashboard" width="420" /> | <img src=".github/assets/helen-setup.png" alt="Helen Setup Configuration" width="420" /> |
+| _Sci-fi HUD with live core telemetry, sensor module status, and voice terminal_              | _First-run wizard for model, voice, language, LiveKit, and memory setup_                 |
+
 ## 🎯 What Helen can do
 
-| | Feature | Example |
-|---|---|---|
-| 🎙️ | **Voice conversations** | Just talk; Helen talks back |
-| 🌦️ | **Live weather** | "What's the weather in Delhi?" |
-| 🕐 | **Local date and time** | "What time is it?" |
-| 🔎 | **Web search** | "Who won the match yesterday?" |
-| 🖥️ | **Open apps and files** | "Open Chrome" · "Open my project report" |
-| 🧠 | **Long-term memory** | Remembers your name, likes and past chats |
-| 📌 | **Remember on request** | "Remember that my exam is on the 12th" · "What do you know about my exams?" |
-| 📝 | **Notes and to-dos (MCP)** | "Add 'submit report' to my to-do list" · "Note that the lab wifi is on the whiteboard" |
-| 🔌 | **Plug in any MCP server** | Add a filesystem, GitHub or your own MCP server in `mcp_servers.json` |
-| 🌐 | **Many languages** | English, Hindi, Hinglish and more |
-| 🛸 | **Sci-fi dashboard** | Glowing rings, live status, chat transcript |
+|     | Feature                    | Example                                                                                |
+| --- | -------------------------- | -------------------------------------------------------------------------------------- |
+| 🎙️  | **Voice conversations**    | Just talk; Helen talks back                                                            |
+| 🌦️  | **Live weather**           | "What's the weather in Delhi?"                                                         |
+| 🕐  | **Local date and time**    | "What time is it?"                                                                     |
+| 🔎  | **Web search**             | "Who won the match yesterday?"                                                         |
+| 🖥️  | **Open apps and files**    | "Open Chrome" · "Open my project report"                                               |
+| 🧠  | **Long-term memory**       | Remembers your name, likes and past chats                                              |
+| 📌  | **Remember on request**    | "Remember that my exam is on the 12th" · "What do you know about my exams?"            |
+| 📝  | **Notes and to-dos (MCP)** | "Add 'submit report' to my to-do list" · "Note that the lab wifi is on the whiteboard" |
+| 🔌  | **Plug in any MCP server** | Add a filesystem, GitHub or your own MCP server in `mcp_servers.json`                  |
+| 🌐  | **Many languages**         | English, Hindi, Hinglish and more                                                      |
+| 🛸  | **Sci-fi dashboard**       | Glowing rings, live status, chat transcript                                            |
 
 ## ⚡ Speed: from 12 seconds to 3
 
 At first, Helen got slower with every question. After measuring the problem with a custom test bot, the fix was to send audio to the AI **only while you are speaking** and to tell it clearly when you've stopped.
 
-| | Typical reply time | Missed replies |
-|---|---|---|
-| Before | 12.0 s | 5 out of 16 |
-| **After** | **3.1 s** | **0 out of 16** |
+|           | Typical reply time | Missed replies  |
+| --------- | ------------------ | --------------- |
+| Before    | 12.0 s             | 5 out of 16     |
+| **After** | **3.1 s**          | **0 out of 16** |
 
 ## 🧩 How it works
 
@@ -97,7 +104,7 @@ pnpm dev
 venv\Scripts\python Helen_code/agent.py console
 ```
 
-Talk through your microphone. Try: *"Remember that my favourite band is Coldplay"*, then *"What's my favourite band?"*, *"Add buy groceries to my to-do list"*, *"What's on my to-do list?"*, *"How much disk space do I have?"*.
+Talk through your microphone. Try: _"Remember that my favourite band is Coldplay"_, then _"What's my favourite band?"_, _"Add buy groceries to my to-do list"_, _"What's on my to-do list?"_, _"How much disk space do I have?"_.
 
 ### 🔌 Adding more MCP servers
 
