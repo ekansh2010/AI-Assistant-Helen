@@ -128,11 +128,6 @@ venv\Scripts\python -m pytest Helen_code/tests -q
 
 Open **http://localhost:3000**. The first time, a setup page asks for your API keys (LiveKit, Google Gemini, and optionally Mem0 and OpenWeather). Then press start and say hello. 👋
 
-## 📚 More details
-
-- Full technical documentation: [`docs/TECHNICAL.md`](docs/TECHNICAL.md)
-- Speed investigation and test results: [`Helen_code/benchmarks/README.md`](Helen_code/benchmarks/README.md)
-
 ---
 
 <div align="center">
