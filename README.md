@@ -13,6 +13,8 @@ Helen listens, answers out loud, remembers you, and gets things done.
 
 <img src=".github/assets/helen-dashboard.png" alt="Helen AI Assistant Dashboard" width="760" />
 
+[▶️ **Watch Live Demo Video (with Audio)**](.github/assets/helen-live-demo.mp4)
+
 </div>
 
 ---
@@ -22,6 +24,12 @@ Helen listens, answers out loud, remembers you, and gets things done.
 Helen is a **real-time voice assistant** with a futuristic, sci-fi style dashboard. You press start and simply speak. Helen hears you, thinks, and replies in a natural voice within about **3 seconds**.
 
 She can do more than chat. Helen can check the weather, tell you the time where you are, search the web, and open apps, folders, or files on your Windows PC. She also **remembers things about you** between conversations, so she gets more personal over time.
+
+## 🎬 Live Demo
+
+> **[▶️ Watch the live screen demo video (`.github/assets/helen-live-demo.mp4`)](.github/assets/helen-live-demo.mp4)**
+>
+> Real 58-second screen + audio recording of Helen running live with LiveKit and Gemini: connecting from the HUD dashboard, greeting by voice, answering a live weather query, running the `get_current_datetime` tool, and transcribing the conversation in real time.
 
 ## 📸 Screenshots
 
